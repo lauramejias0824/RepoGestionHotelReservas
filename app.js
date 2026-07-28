@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import express from 'express';
 import usersRoutes from './routes/users.js';
+import hotelsRoutes from './routes/hotels.js';
 import dbClient from './config/dbClient.js';
 
 const app = express();
@@ -11,6 +12,7 @@ app.get('/', (req, res) => {
 });
 
 app.use('/users', usersRoutes); // Usa las rutas de usuarios
+app.use('/hotels', hotelsRoutes); // Usa las rutas de hoteles
 
 const PORT = process.env.PORT || 3000;
 

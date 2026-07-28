@@ -39,12 +39,12 @@ class UsersController {
     try {
       const { email, password } = req.body;
       const user = await usersModel.getOne({ email });
-
+     
       if (!user) {
         return res.status(400).json({ message: 'User does not exist' });
       }
 
-      const isCorrect = await bcrypt.compare(password, user.passwordHash);
+      const isCorrect = await bcrypt.compare(password, user.password);
       if (!isCorrect) {
         return res.status(400).json({ message: 'Incorrect password' });
       }
