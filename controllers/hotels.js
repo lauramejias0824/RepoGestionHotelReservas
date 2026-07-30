@@ -1,4 +1,5 @@
 import hotelsModel from '../models/hotels.js';
+import roomTypeModel from '../models/roomType.js';
 
 class HotelController {
 
@@ -26,6 +27,19 @@ class HotelController {
             const data = await hotelsModel.getOne(id);
             if (!data) return res.status(404).json({ message: 'Hotel no existe' });
             res.status(200).json(data);
+        } catch (e) {
+            res.status(500).send(e);
+        }
+    }
+
+    async getHotelWithRoomTypes(req, res) {
+        try {
+            const { id } = req.params;
+            const hotel = await hotelsModel.getOne(id);
+            if (!hotel) return res.status(404).json({ message: 'Hotel no existe' });
+
+            const roomTypes = await roomTypeModel.getByHotel(id);
+            res.status(200).json({ hotel, roomTypes });
         } catch (e) {
             res.status(500).send(e);
         }
