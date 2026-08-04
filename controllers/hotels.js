@@ -1,5 +1,7 @@
 import hotelsModel from '../models/hotels.js';
 import roomTypeModel from '../models/roomType.js';
+import roomModel from '../models/room.js';
+import reservationModel from '../models/reservation.js';
 
 class HotelController {
 
@@ -42,6 +44,50 @@ class HotelController {
             res.status(200).json({ hotel, roomTypes });
         } catch (e) {
             res.status(500).send(e);
+        }
+    }
+
+    async getAvailability(req, res) {
+        try {
+            const { id } = req.params;
+            const { checkIn, checkOut, guestsCount } = req.availability;
+            const hotel = await hotelsModel.getOne(id);
+            if (!hotel) return res.status(404).json({ message: 'Hotel no existe' });
+
+            const rooms = await roomModel.getByHotel(id) || [];
+            const roomTypes = await roomTypeModel.getByHotel(id) || [];
+            const roomTypeMap = roomTypes.reduce((map, rt) => {
+                map[rt._id.toString()] = rt;
+                return map;
+            }, {});
+
+            const ci = new Date(checkIn);
+            const co = new Date(checkOut);
+            if (ci >= co) return res.status(400).json({ message: 'checkIn must be before checkOut' });
+
+            const nights = Math.ceil((co - ci) / (1000 * 60 * 60 * 24)); // Calcula la cantidad de noches entre checkIn y (1000 * 60 * 60 * 24) convierte la resta en medida de días
+            const available = [];
+
+            for (const room of rooms) {
+                if (room.status === 'maintenance') continue;
+                const rt = roomTypeMap[room.roomTypeId?.toString()];
+                if (!rt || rt.capacity < guestsCount) continue;
+                const overlap = await reservationModel.hasOverlap(room._id, ci, co);
+                if (overlap) continue;
+
+                available.push({
+                    room_id: room._id,
+                    room_number: room.roomNumber,
+                    room_type: rt.name,
+                    capacity: rt.capacity,
+                    price_per_night: rt.basePrice,
+                    total_price: rt.basePrice * nights,
+                });
+            }
+
+            res.status(200).json(available);
+        } catch (e) {
+            res.status(500).send(e.message || e);
         }
     }
 
