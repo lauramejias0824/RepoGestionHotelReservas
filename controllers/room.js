@@ -20,13 +20,15 @@ class RoomController {
       if (roomType.hotelId?.toString() !== hotelId.toString()) {
         return res.status(400).json({ message: 'Room type does not belong to the hotel' });
       }
+      // validamos si el roomNumber ya existe en la base de datos para el mismo hotel
+      const { roomNumber } = req.body;
+      if (!roomNumber) return res.status(400).json({ message: 'roomNumber is required' });
+      const existing = await roomModel.getByHotelAndNumber(hotelId, roomNumber);
+      if (existing) return res.status(400).json({ message: 'Room number already exists in this hotel' });
 
       const data = await roomModel.create(req.body);
       res.status(201).json(data);
     } catch (e) {
-      if (e.code === 11000 && e.keyPattern?.roomNumber) {
-        return res.status(400).json({ message: 'Room already exists' });
-      }
       res.status(500).json({ error: e.message });
     }
   }
@@ -67,6 +69,17 @@ class RoomController {
       const { roomTypeId } = req.params;
       const data = await roomModel.getByRoomType(roomTypeId);
       if (!data) return res.status(404).json({ message: 'No rooms found for this type' });
+      res.status(200).json(data);
+    } catch (e) {
+      res.status(500).json({ error: e.message });
+    }
+  }
+
+  async getByRoomNumber(req, res) {
+    try {
+      const { roomNumber } = req.params;
+      const data = await roomModel.getByRoomNumber(roomNumber);
+      if (!data) return res.status(404).json({ message: 'Room not found' });
       res.status(200).json(data);
     } catch (e) {
       res.status(500).json({ error: e.message });

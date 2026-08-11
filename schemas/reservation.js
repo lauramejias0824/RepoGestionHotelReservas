@@ -29,10 +29,6 @@ const reservationSchema = new mongoose.Schema(
       type: Number,
       required: true
     },
-    nights: {
-      type: Number,
-      required: true
-    },
     status: {
       type: String,
       enum: ['confirmed', 'cancelled'],

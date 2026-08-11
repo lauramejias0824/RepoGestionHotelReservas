@@ -14,8 +14,7 @@ const roomSchema = new mongoose.Schema(
     },
     roomNumber: {
       type: String,
-      required: true,
-      unique: true
+      required: true
     },
     status: {
       type: String,
@@ -25,5 +24,7 @@ const roomSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+roomSchema.index({ hotelId: 1, roomNumber: 1 }, { unique: true }); // Asegura que no haya duplicados de roomNumber dentro del mismo hotel
 
 export default mongoose.model('Room', roomSchema);

@@ -42,6 +42,11 @@ class ReservationModel {
 
     return Boolean(existing);
   }
+
+  async updateStatus(id, status) {
+    if (!mongoose.isValidObjectId(id)) return null;
+    return await reservationSchema.findByIdAndUpdate(id, { status }, { returnDocument: 'after' });
+  }
 }
 
 export default new ReservationModel();

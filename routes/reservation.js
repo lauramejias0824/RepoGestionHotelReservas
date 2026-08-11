@@ -6,8 +6,7 @@ const router = express.Router();
 router.post('/', reservationController.create);
 router.get('/', reservationController.getAll);
 router.get('/:id', reservationController.getOne);
+router.post('/:id/cancel', reservationController.cancel);
 router.get('/user/:userId', reservationController.getByUser);
-router.get('/hotel/:hotelId', reservationController.getByHotel);
-router.get('/room/:roomId', reservationController.getByRoom);
 
 export default router;

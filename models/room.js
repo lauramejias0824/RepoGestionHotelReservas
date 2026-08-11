@@ -20,6 +20,15 @@ class RoomModel {
     return await roomSchema.find({ roomTypeId });
   }
 
+  async getByHotelAndNumber(hotelId, roomNumber) {
+    if (!mongoose.isValidObjectId(hotelId)) return null;
+    return await roomSchema.findOne({ hotelId, roomNumber });
+  }
+
+  async getByRoomNumber(roomNumber) {
+    return await roomSchema.findOne({ roomNumber });
+  }
+
   async getOne(id) {
     if (!mongoose.isValidObjectId(id)) return null;
     return await roomSchema.findById(id);
